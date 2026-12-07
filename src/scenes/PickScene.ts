@@ -6,11 +6,27 @@ import { prefersReducedMotion } from '../systems/motion';
 import { panel, plankButton, type PlankButton } from '../ui/buttons';
 import { labelStyle } from '../ui/theme';
 
-const CARD_W = 196;
 const CARD_H = 228;
 const CARD_Y = 56;
-/** Left edge of each card, in CHARACTER_ORDER. */
-const CARD_X = [46, 270];
+/** Two cards sit wide apart; three or four share the width, 14 px in from each edge. */
+const MARGIN = 14;
+
+interface Layout {
+  w: number;
+  /** Left edge of each card, in CHARACTER_ORDER. */
+  xs: number[];
+  /** Thickness of the selection ring around a card (it must fit in the gap). */
+  ring: number;
+  nameSize: number;
+}
+
+function layoutFor(n: number): Layout {
+  const gap = n <= 2 ? 28 : 12;
+  const w = n <= 2 ? 196 : Math.floor((512 - MARGIN * 2 - gap * (n - 1)) / n);
+  const total = w * n + gap * (n - 1);
+  const x0 = Math.round((512 - total) / 2);
+  return { w, xs: Array.from({ length: n }, (_, i) => x0 + i * (w + gap)), ring: n <= 2 ? 8 : 6, nameSize: n >= 4 ? 18 : n === 3 ? 20 : 22 };
+}
 
 interface Card {
   id: string;
@@ -21,7 +37,7 @@ interface Card {
 
 /**
  * Who you play: the students side by side, idling. Click or tap one, or
- * Left/Right (A/D, 1/2), then Space/Enter. The choice goes to
+ * Left/Right (A/D, or the card's number key), then Space/Enter. The choice goes to
  * setActiveStudent, and the run's save remembers it.
  */
 export class PickScene extends Phaser.Scene {
@@ -29,6 +45,7 @@ export class PickScene extends Phaser.Scene {
   private selected = 0;
   private button!: PlankButton;
   private leaving = false;
+  private layout: Layout = layoutFor(2);
 
   constructor() {
     super(SCENE.pick);
@@ -45,12 +62,13 @@ export class PickScene extends Phaser.Scene {
 
     this.add.text(256, 24, 'Whose Monday is it?', labelStyle(20, '#fff3d6')).setOrigin(0.5).setStroke('#4a2a14', 6);
 
-    ids.forEach((id, i) => this.buildCard(id, CARD_X[i] ?? 46 + i * 224, i));
+    this.layout = layoutFor(ids.length);
+    ids.forEach((id, i) => this.buildCard(id, this.layout.xs[i], i));
 
     this.button = plankButton(this, 256, 330, 200, '', () => this.choose(), 20);
     this.button.setFocus(true);
     this.add
-      .text(256, 362, '◂ ▸ to switch   ·   Space to choose', labelStyle(10, '#fff3d6'))
+      .text(256, 362, `◂ ▸ or 1–${ids.length} to switch   ·   Space to choose`, labelStyle(10, '#fff3d6'))
       .setOrigin(0.5)
       .setStroke('#2b1b10', 3);
 
@@ -80,6 +98,7 @@ export class PickScene extends Phaser.Scene {
 
   private buildCard(id: string, x: number, index: number): void {
     const student = CHARACTERS[id];
+    const CARD_W = this.layout.w;
     // Selection frame sits behind the panel and shows around its edge.
     const frame = this.add.graphics().setDepth(4);
     panel(this, x, CARD_Y, CARD_W, CARD_H, 5);
@@ -100,9 +119,11 @@ export class PickScene extends Phaser.Scene {
     if (this.anims.exists(idle)) sprite.play({ key: idle, startFrame: index % 2 });
 
     this.add.text(x + 12, CARD_Y + 8, `${index + 1}`, labelStyle(12, '#a3772f')).setDepth(7);
-    const name = this.add.text(cx, CARD_Y + 176, student.name, labelStyle(22, '#7a4424')).setOrigin(0.5).setDepth(7);
+    const name = this.add.text(cx, CARD_Y + 176, student.name, labelStyle(this.layout.nameSize, '#7a4424')).setOrigin(0.5).setDepth(7);
+    // Narrow cards put the year and the course on their own lines
+    const info = CARD_W < 180 ? `${student.year}\n${student.course}` : `${student.year} · ${student.course}`;
     this.add
-      .text(cx, CARD_Y + 204, `${student.year} · ${student.course}`, labelStyle(10, '#6e472b', CARD_W - 20))
+      .text(cx, CARD_Y + 204, info, labelStyle(10, '#6e472b', CARD_W - 20))
       .setOrigin(0.5)
       .setAlign('center')
       .setDepth(7);
@@ -123,14 +144,17 @@ export class PickScene extends Phaser.Scene {
     const reduced = prefersReducedMotion();
     this.cards.forEach((card, i) => {
       const on = i === index;
-      const x = CARD_X[i] ?? 46 + i * 224;
+      const x = this.layout.xs[i];
+      const { w, ring: r } = this.layout;
       card.frame.clear();
       if (on) {
         // Gold ring around the chosen card, like the job picker's highlighted row
         card.frame.fillStyle(0x2b1b10, 1);
-        card.frame.fillRect(x - 8, CARD_Y - 8, CARD_W + 16, CARD_H + 16);
+        card.frame.fillRect(x - r, CARD_Y - r, w + r * 2, CARD_H + r * 2);
+        // the panel's own border covers the inner 3 px, so a thin ring keeps a 1 px dark edge
+        const d = r >= 8 ? 2 : 1;
         card.frame.fillStyle(0xffd97d, 1);
-        card.frame.fillRect(x - 6, CARD_Y - 6, CARD_W + 12, CARD_H + 12);
+        card.frame.fillRect(x - r + d, CARD_Y - r + d, w + (r - d) * 2, CARD_H + (r - d) * 2);
       }
       card.sprite.setAlpha(on ? 1 : 0.55);
       card.name.setColor(on ? '#7a4424' : '#a88a6c');

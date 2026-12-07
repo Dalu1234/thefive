@@ -236,13 +236,16 @@ export function paintCloseup(look: Look, state: CloseupState, open: number): HTM
   const faceHalf = (y: number): number => {
     if (!longHair) return 118 - Math.max(0, y - 120) ** 2 * 0.01;
     // inner edge of the hair curtains: tight at the temples, falling wider past the cheeks
-    const wave = Math.sin(y / 9) * 1.5 + (m.mess > 4 ? Math.sin(y / 3.3) * 1.2 : 0);
+    const wave = Math.sin(y / 9) * (look.wavy ? 3.5 : 1.5) + (m.mess > 4 ? Math.sin(y / 3.3) * 1.2 : 0);
     return 100 + Math.min(y, 120) * 0.1 + wave;
   };
   const part = cx - 30;
   const hairline = (x: number): number => {
+    // a close crop: a near-straight hairline high on the brow, only a little fuzz
+    if (look.crop) return 15 + Math.sin(x / 13) * 1.2 + (hash(x) > 0.6 ? 1 : 0) + (m.mess > 4 ? Math.sin(x / 2.3) * 0.8 : 0);
     const d = x - part;
     let h = d > 0 ? 22 + d * 0.1 : 20 + -d * 0.16;
+    if (look.wavy) h += Math.max(0, d) * 0.045; // side-swept bangs fall lower toward the far temple
     h += Math.sin(x / 13) * 2.5; // lock tips
     // pointed lock tips every few px
     const tip = ((x + 3) % 14) / 14;
@@ -256,7 +259,8 @@ export function paintCloseup(look: Look, state: CloseupState, open: number): HTM
   for (let y = 0; y < H; y += 1) {
     for (let x = 0; x < W; x += 1) {
       const side = x < part ? -1 : 1;
-      const flow = (x - part) - side * y * 0.35 + Math.sin(y / 17) * 3;
+      // wavy hair: the locks snake back and forth on their way down
+      const flow = (x - part) - side * y * 0.35 + Math.sin(y / 17) * 3 + (look.wavy ? Math.sin(y / 8) * 4 : 0);
       const lockW = 9 + (hash(Math.floor(flow / 10) + 50) * 5);
       const lp = ((flow % lockW) + lockW) % lockW / lockW; // 0..1 across a lock
       let c = hair;
@@ -267,6 +271,12 @@ export function paintCloseup(look: Look, state: CloseupState, open: number): HTM
         if (Math.abs(y - band) < 3 || (Math.abs(y - band) < 5 && bayer(x, y) < 0.5)) c = hairLight;
       }
       if (m.greasy && lp > 0.4 && lp < 0.5) c = mix(c, hairLight, 0.35); // oily shine lines
+      if (look.crop) {
+        // short tight texture instead of locks, lit along the top of the head
+        const n = hash(x * 3.1 + y * 17.3);
+        c = n > 0.72 ? hairDark : n < 0.1 ? hairLight : hair;
+        if (y < 6 && bayer(x, y) < 0.4) c = hairLight;
+      }
       const edge = Math.abs(x - cx) - faceHalf(y);
       if (y > 20 && edge >= 0 && edge < 2) c = hairDeep;
       buf[y * W + x] = c;
@@ -331,7 +341,7 @@ export function paintCloseup(look: Look, state: CloseupState, open: number): HTM
   // Cheeks
   for (const side of [-1, 1]) {
     const bx = cx + side * 74;
-    if (m.blush > 0)
+    if (m.blush > 0 && !look.noBlush)
       region(bx, 118, 22, 10, (x, y, d) => {
         if (bayer(x, y) < (1 - d) * 1.5) blend(x, y, blushColor, m.blush);
       });
@@ -417,7 +427,7 @@ export function paintCloseup(look: Look, state: CloseupState, open: number): HTM
       }
       // outer lash flick
       const o = u * side;
-      if (open > 0 && o > 0.92 && o < 1.25) {
+      if (open > 0 && o > 0.92 && o < 1.25 && !look.plainEyes) {
         put(x, upper - 2 - (o - 0.92) * 7, ink);
         put(x, upper - 1 - (o - 0.92) * 7, ink);
       }
@@ -602,7 +612,7 @@ export function paintCloseup(look: Look, state: CloseupState, open: number): HTM
   }
 
   // 7) Strands across the face (clumped and lank when greasy)
-  for (let i = 0; i < m.mess; i += 1) {
+  for (let i = 0; i < (look.crop ? 0 : m.mess); i += 1) {
     let x0 = cx - 96 + hash(i + 1) * 192;
     if (Math.abs(Math.abs(x0 - cx) - eyeDX) < 10) x0 += 14;
     if (m.furrow && Math.abs(x0 - cx) < 22) x0 += x0 < cx ? -24 : 24; // keep the knot between the brows in view

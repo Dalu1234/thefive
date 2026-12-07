@@ -31,8 +31,9 @@ export class HUD {
     this.day = scene.add.text(10, 4, '', labelStyle(12, '#ffd97d')).setDepth(202).setScrollFactor(0);
     this.clock = scene.add.text(340, 4, '', labelStyle(14, CREAM)).setOrigin(1, 0).setDepth(202).setScrollFactor(0);
     this.objective = scene.add.text(10, 28, '', labelStyle(10, '#fff5d6', 250)).setDepth(202).setScrollFactor(0);
-    // The three goals of the day: submit all six, ace the quiz, make a friend.
-    for (let i = 0; i < 3; i += 1) {
+    // The day's goals on the bar: submit all six, ace the quiz. The friendship goal stays
+    // off the bar (Maya shouldn't feel like a box to tick); the journal still tracks it.
+    for (let i = 0; i < 2; i += 1) {
       this.chips.push(
         scene.add
           .text(108 + i * 54, 6, '', labelStyle(9, '#2b1b10'))
@@ -95,7 +96,6 @@ export class HUD {
     const rows: Array<[string, boolean]> = [
       [`HW ${g.homework.done}/${GOALS.homework}`, g.homework.ok],
       [g.quiz.score === null ? 'QUIZ' : `QUIZ ${g.quiz.score}/${GOALS.quiz}`, g.quiz.ok],
-      [gameStore.onDay2 ? `FRIENDS ${g.friend.bonds}` : `MAYA ${Math.min(g.friend.bonds, GOALS.bonds)}/${GOALS.bonds}`, g.friend.ok],
     ];
     rows.forEach(([text, ok], i) => {
       this.chips[i].setText(text).setBackgroundColor(ok ? '#8fd18a' : '#f3e7cf');

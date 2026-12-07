@@ -34,10 +34,23 @@ export const CHARACTERS: Record<string, StudentDef> = {
     look: 'cindy',
     pronoun: { they: 'she', them: 'her', their: 'her' },
   },
+  ava: {
+    id: 'ava',
+    name: 'Ava',
+    // Same week, same class: a junior who switched majors and owes Math 141.
+    year: 'UMD junior',
+    course: STUDENT.course,
+    look: 'ava',
+    pronoun: { they: 'she', them: 'her', their: 'her' },
+  },
+  // Dalu is on hold: his look ('dalu' in art/characters.ts) is finished, but he isn't playable yet.
+  // To bring him back, restore this entry and add 'dalu' to CHARACTER_ORDER.
+  // dalu: { id: 'dalu', name: 'Dalu', year: 'UMD sophomore', course: STUDENT.course, look: 'dalu',
+  //   pronoun: { they: 'he', them: 'him', their: 'his' } },
 };
 
 /** Picker order. */
-export const CHARACTER_ORDER = ['elaine', 'cindy'] as const;
+export const CHARACTER_ORDER = ['elaine', 'cindy', 'ava'] as const;
 
 export const DEFAULT_CHARACTER = 'elaine';
 

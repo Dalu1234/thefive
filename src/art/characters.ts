@@ -42,9 +42,11 @@ export interface Look {
   necklace?: string;
   /** A tiny mark on the left chest, in this colour. */
   chestMark?: string;
-  sleeves?: 'long' | 'short';
+  /** 'puff': short gathered sleeves that balloon off the shoulder, bare arms below. */
+  sleeves?: 'long' | 'short' | 'puff';
   /** Wide-leg trousers that flare over the shoes with a frayed hem. */
-  pantsCut?: 'straight' | 'wide';
+  /** 'sweats': wide-leg sweatpants, the wide cut with a clean hem that bunches over the shoes. */
+  pantsCut?: 'straight' | 'wide' | 'sweats';
   pantsDark?: string;
   pantsLight?: string;
   shoeDark?: string;
@@ -52,6 +54,29 @@ export interface Look {
   brows?: string;
   /** Flick of lashes at the outer corner of each eye. */
   lashes?: boolean;
+  /**
+   * Babydoll mini dress in the shirt colours: square neckline, empire seam under the
+   * bust, a flared skirt to mid-thigh and bare legs below (no pants are drawn).
+   */
+  dress?: boolean;
+  /** Choker band at the base of the neck, in this colour. */
+  choker?: string;
+  /** Two thin bangle stripes on each wrist, in this colour. */
+  bangles?: string;
+  /** Strappy sandals over bare feet (the shoe colours become the straps and sole). */
+  sandals?: boolean;
+  /** Loose waves: rippled edges and wavy locks on long hair, with side-swept bangs. */
+  wavy?: boolean;
+  /** Close crop for short hair: a straight hairline, a little volume on top, ears that stand out. */
+  crop?: boolean;
+  /** Oversized hoodie: boxy dropped shoulders, the hood bunched round the neck, a kangaroo pocket. */
+  hoodie?: boolean;
+  /** Tiny chest logo, one or two light pixels on the sprite. */
+  logo?: string;
+  /** No cheek blush on any face. */
+  noBlush?: boolean;
+  /** No winged lash flick at the eyes' outer corners in the close-ups. */
+  plainEyes?: boolean;
 }
 
 export const LOOKS: Record<string, Look> = {
@@ -100,6 +125,58 @@ export const LOOKS: Record<string, Look> = {
     blush: '#e3a5ba',
     brows: '#1b170c',
     lashes: true,
+  },
+  // Ava: wavy warm-brown hair just past the shoulders with side-swept bangs, a cream
+  // babydoll mini dress with puff sleeves, white choker and bangles, strappy sandals.
+  ava: {
+    hair: '#7b5c4a',
+    hairLight: '#9c7a63',
+    hairDark: '#5f4436',
+    hairStyle: 'long',
+    wavy: true,
+    shirt: '#fbf5e8',
+    shirtDark: '#e2d5bf',
+    shirtLight: '#ffffff',
+    dress: true,
+    sleeves: 'puff',
+    choker: '#ffffff',
+    bangles: '#ffffff',
+    pants: '#eeb580',
+    shoes: '#f6f2ec',
+    shoeLight: '#ffffff',
+    shoeDark: '#c7b9ab',
+    sandals: true,
+    skin: '#eeb580',
+    skinShadow: '#d6955f',
+    blush: '#f58a76',
+    brows: '#4e3429',
+    lashes: true,
+  },
+  // Dalu: close-cropped dark-brown hair, an oversized charcoal hoodie with a tiny white
+  // "lb" on the chest, matching wide-leg sweatpants, white sneakers.
+  dalu: {
+    hair: '#463428',
+    hairLight: '#5f4636',
+    hairDark: '#33251c',
+    hairStyle: 'short',
+    crop: true,
+    shirt: '#423d39',
+    shirtDark: '#302c29',
+    shirtLight: '#58524c',
+    hoodie: true,
+    logo: '#e9e4e1',
+    pants: '#423d39',
+    pantsDark: '#302c29',
+    pantsLight: '#524c47',
+    pantsCut: 'sweats',
+    shoes: '#e9e4e1',
+    shoeLight: '#ffffff',
+    shoeDark: '#aaa19c',
+    skin: '#b26b59',
+    skinShadow: '#955341',
+    brows: '#2a1a12',
+    noBlush: true,
+    plainEyes: true,
   },
   professor: {
     hair: '#cfc9bc',
@@ -351,11 +428,11 @@ function paintSleep(ctx: CanvasRenderingContext2D, frame: number, look: Look): v
   ctx.fillStyle = '#2b1b10';
   ctx.fillRect(13, 14 + bob, 3, 1);
   // Rosy cheek
-  ctx.fillStyle = look.blush ?? '#f0a699';
+  ctx.fillStyle = look.noBlush ? look.skinShadow : look.blush ?? '#f0a699';
   ctx.fillRect(13, 16 + bob, 2, 1);
-  // Hair spilling past the pillow
+  // Hair spilling past the pillow (a close crop has none to spill)
   ctx.fillStyle = look.hair;
-  ctx.fillRect(3, 14 + bob, 4, 8);
+  if (!look.crop) ctx.fillRect(3, 14 + bob, 4, 8);
   if (look.hairLength) {
     // very long hair fans out over the pillow's edge
     ctx.fillRect(1, 17 + bob, 3, 7);
@@ -363,8 +440,22 @@ function paintSleep(ctx: CanvasRenderingContext2D, frame: number, look: Look): v
     ctx.fillStyle = look.hairLight;
     ctx.fillRect(2, 18 + bob, 1, 4);
   }
+  if (look.wavy) {
+    // loose waves curling over the pillow
+    ctx.fillStyle = look.hair;
+    ctx.fillRect(2, 16 + bob, 1, 4);
+    ctx.fillStyle = look.hairLight;
+    ctx.fillRect(4, 15 + bob, 1, 2);
+    ctx.fillRect(5, 17 + bob, 1, 2);
+    ctx.fillRect(4, 19 + bob, 1, 2);
+  }
   // Cozy tucked blanket mound, in her shirt colour (Elaine's gray)
-  const blanket = look === LOOKS.player ? ['#8a8680', '#f4f1ec', '#b7b2aa'] : [look.shirtDark, '#f4f1ec', look.shirtLight ?? look.shirt];
+  const blanket =
+    look === LOOKS.player
+      ? ['#8a8680', '#f4f1ec', '#b7b2aa']
+      : look.dress
+        ? [look.shirtDark, '#f4f1ec', look.shirt] // a pale blanket: keep the bright stripe off it
+        : [look.shirtDark, '#f4f1ec', look.shirtLight ?? look.shirt];
   ctx.fillStyle = blanket[0];
   ctx.fillRect(17, 11 + bob, 24, 13);
   ctx.fillStyle = blanket[1];
