@@ -61,6 +61,7 @@ export class ClassroomScene extends BasePlayScene {
     await this.say({ speaker: 'Professor', text: late ? LATE_INTRO : V3.levelIntro });
     if (!this.alive) return;
     // Taking notes on four hours of sleep: the focus itself costs, slip-ups cost more.
+    gameStore.setObjective('Take notes. Catch the ideas.');
     await this.playMinigame('lecture');
     if (!this.alive) return;
     const focus = gameStore.strain(STRAIN.lecture);

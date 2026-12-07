@@ -151,6 +151,9 @@ export class StressReadout {
   /** The whole screen: dark red, the number torn into bands, flicker. */
   private overload(from: number, to: number, final: boolean): void {
     const s = this.scene;
+    // The breakdown climbs the whole way, point by point, speeding up into 100: a big last hit
+    // (a failed mini-game at 80%) still reads as a climb, not a cut.
+    const countMs = StressReadout.countMs(from, to, final);
     const reduced = prefersReducedMotion();
     const veil = s.add.rectangle(256, 192, 512, 384, 0x1d0306, 1).setAlpha(0.6);
     const bands = s.add.graphics();
@@ -213,13 +216,13 @@ export class StressReadout {
       s.tweens.add({ targets: numberBox, scale: 1, duration: 140, ease: 'Quad.In', onComplete: () => s.cameras.main.shake(260, 0.007) });
       // It tears hardest while counting, then settles enough to read the number it landed on.
       let settled = false;
-      s.time.delayedCall(140 + 440, () => (settled = true));
+      s.time.delayedCall(140 + countMs, () => (settled = true));
       this.jitter = s.time.addEvent({ delay: 55, loop: true, callback: () => tear(settled ? 3 : final ? 6 : 10) });
     }
     audio.play('static');
-    audio.stressSting(2, from, to, 0.14, 0.44);
+    audio.stressSting(2, from, to, 0.14, countMs / 1000);
     this.duck(0.06, final ? 0 : 1500);
-    this.count(null, from, to, 440, 140, setAll);
+    this.count(null, from, to, countMs, 140, setAll, final ? 'Sine.In' : 'Cubic.Out');
     if (!final) this.leave(root, 140 + 440 + 620, 260);
   }
 
@@ -232,7 +235,12 @@ export class StressReadout {
   }
 
   /** Counts the number up (or down) from `from` to `to`. */
-  private count(text: Phaser.GameObjects.Text | null, from: number, to: number, ms: number, delay: number, set?: (t: string) => void): void {
+  /** How long the overload number takes to count. The final climb gets ~75 ms a point. */
+  static countMs(from: number, to: number, final: boolean): number {
+    return final ? Math.min(2400, Math.max(700, (to - from) * 75)) : 440;
+  }
+
+  private count(text: Phaser.GameObjects.Text | null, from: number, to: number, ms: number, delay: number, set?: (t: string) => void, ease = 'Cubic.Out'): void {
     const write = (v: number) => {
       const label = `${Math.round(v)}%`;
       if (set) set(label);
@@ -245,7 +253,7 @@ export class StressReadout {
       v: to,
       delay,
       duration: from === to ? 1 : ms,
-      ease: 'Cubic.Out',
+      ease,
       onUpdate: () => write(counter.v),
       onComplete: () => write(to),
     });

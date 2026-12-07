@@ -143,7 +143,7 @@ export const TABLE_PROBLEMS: TableProblem[] = [
 /** Maya's first line at the table, by how Day 1 went between you. */
 export const MAYA_HELLO = {
   kind: "Hi. I told Dex this seat was for Waffles. He didn't ask follow-up questions.",
-  plain: "Oh, you're at this table. Cool. I'm going to act like I didn't arrange that.",
+  plain: "Oh, hi again. Seat buddy. I'm going to act like I didn't follow you here.",
   hurt: "Hey. I'm at this table too. I'm not mad. I'm just going to be very good at math today, from a normal distance.",
 };
 

@@ -24,7 +24,7 @@ const PAGES = [
     body: [
       'A model, not a prediction. Same alarm, same job, same Maya, same goals.',
       'The practice happens in class with the professor walking the room, and it counts as the homework.',
-      'It has a cost: class runs 30 minutes long, and it comes out of lunch.',
+      'It has a cost: class runs long, and it comes out of lunch.',
       'Bedtime changes how you feel, not your quiz score. The quiz only counts what you can do.',
     ],
   },

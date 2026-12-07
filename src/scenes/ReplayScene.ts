@@ -42,7 +42,7 @@ export class ReplayScene extends Phaser.Scene {
       ['=', 'Same', `Same alarm, same shift at ${job.place}, same Maya. Same three goals.`],
       ['+', 'Changed', 'The practice happens in class and counts as the homework.'],
       ['+', 'Changed', 'Nothing is due at 11:59 PM. The evening is yours.'],
-      ['!', 'Still true', 'Class runs 30 minutes long. It comes out of lunch.'],
+      ['!', 'Still true', 'Class runs long. It comes out of lunch.'],
     ];
     rows.forEach(([mark, tag, text], i) => {
       const y = 122 + i * 42;

@@ -871,12 +871,17 @@ export abstract class BasePlayScene extends Phaser.Scene {
     this.minigame.cleanup();
     this.mover.stop();
     gameStore.breakdown();
-    // The readout's last appearance is the breakdown's first frame.
-    this.stress.show(Math.min(this.stressShown, 99), 100, true);
-    audio.play('thud');
-    if (!prefersReducedMotion()) this.cameras.main.shake(400, 0.01);
-    this.tweens.add({ targets: this.player, angle: 90, y: this.player.y - 2, duration: 520, ease: 'Bounce.Out' });
-    this.time.delayedCall(prefersReducedMotion() ? 900 : 1300, () => {
+    // The readout's last appearance is the breakdown's first frame. It climbs from the last
+    // number shown, so the hit that ended it is seen, then she goes down as it lands on 100.
+    const from = Math.min(this.stressShown, 99);
+    const climb = 140 + StressReadout.countMs(from, 100, true);
+    this.stress.show(from, 100, true);
+    this.time.delayedCall(climb, () => {
+      audio.play('thud');
+      if (!prefersReducedMotion()) this.cameras.main.shake(400, 0.01);
+      this.tweens.add({ targets: this.player, angle: 90, y: this.player.y - 2, duration: 520, ease: 'Bounce.Out' });
+    });
+    this.time.delayedCall(climb + (prefersReducedMotion() ? 900 : 1300), () => {
       if (this.scene.isActive()) this.scene.start(SCENE.breakdown);
     });
   }

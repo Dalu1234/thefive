@@ -86,7 +86,7 @@ export class IntroScene extends Phaser.Scene {
     this.jobPlace = this.add.text(58, 168, '', labelStyle(10, '#6e472b', 150)).setDepth(6);
     this.add.image(38, 208, 'icon-clock').setDepth(6);
     this.add
-      .text(52, 200, `${SURVEY.workHoursPerWeek} hrs/week\nShift today: 2–4 PM`, labelStyle(11, '#2b1b10', 160))
+      .text(52, 200, `${SURVEY.workHoursPerWeek} hrs/week\nShift today: 2–9 PM`, labelStyle(11, '#2b1b10', 160))
       .setDepth(6)
       .setLineSpacing(2);
   }

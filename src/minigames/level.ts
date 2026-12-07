@@ -421,7 +421,7 @@ export function playHomework(k: Kit, onClock: (minutes: number) => void, opts: H
     const done = marks.filter((m) => m !== 'missing').length;
     const ai = marks.filter((m) => m === 'ai').length;
     const head = done === problems.length ? 'All submitted' : `Submitted ${done} of ${problems.length}`;
-    const sub = ai ? `AI did ${ai}. Quiz tomorrow, no AI.` : 'All by hand. Quiz tomorrow.';
+    const sub = !done ? 'Nothing went in. Quiz tomorrow.' : ai ? `AI did ${ai}. Quiz tomorrow, no AI.` : 'All by hand. Quiz tomorrow.';
     k.finish(done === problems.length ? 3 : done >= 4 ? 2 : 1, head, sub);
   };
 

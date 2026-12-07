@@ -230,15 +230,20 @@ export class CafeScene extends BasePlayScene {
     gameStore.setObjective('Nothing due. Maya is here.');
     await this.say({ speaker: '', text: V3.mayaNight });
     if (!this.alive) return;
-    await this.waitFor(['friend']);
+    // The clock runs here too. Stand around long enough and the evening ends without her.
+    const met = await this.roam(['friend'], 22 * 60, 'Home');
     if (!this.alive) return;
-    await this.say({ speaker: 'Maya', text: V3.mayaCafe });
-    if (!this.alive) return;
-    const choice = await this.choose({ speaker: 'You', text: 'Nothing is due. What do you do?' }, [
-      { id: 'sit', label: 'Sit with Maya', preview: '1 hr 30 · home by 10:30' },
-      { id: 'home', label: 'Head home and sleep', preview: 'Asleep by 9:45' },
-    ]);
-    if (!this.alive || !choice) return;
+    let choice = 'home';
+    if (met) {
+      await this.say({ speaker: 'Maya', text: V3.mayaCafe });
+      if (!this.alive) return;
+      choice = await this.choose({ speaker: 'You', text: 'Nothing is due. What do you do?' }, [
+        { id: 'sit', label: 'Sit with Maya', preview: '1 hr 30 · home by 10:30' },
+        { id: 'home', label: 'Head home and sleep', preview: 'Asleep by 9:45' },
+      ]);
+      if (!this.alive || !choice) return;
+    }
+    gameStore.clearNext();
     const sat = choice === 'sit';
     gameStore.setMaya(sat ? 'called' : 'later');
     if (sat) {
@@ -258,7 +263,7 @@ export class CafeScene extends BasePlayScene {
         text: ask === 'kind' ? 'The kind with a cartoon on the box who looks tired. I respected it.' : 'No. Which, honestly, fair. It was his cereal.',
       });
       if (!this.alive) return;
-      gameStore.setTime('9:45 PM');
+      if (this.minutesNow < 21 * 60 + 45) gameStore.setTime('9:45 PM');
       await this.say({ speaker: 'Maya', text: 'Then I do the monologue. A crunch lands right on the sad part. I keep going. I cry on cue. He stops chewing.' });
       if (!this.alive) return;
       await this.say({ speaker: 'Maya', text: "They want me back Thursday. You're the first person I told. Second. My mom. She cries at commercials, so it didn't count." });
@@ -266,17 +271,19 @@ export class CafeScene extends BasePlayScene {
       if (!this.alive) return;
       await this.bond('evening');
       if (!this.alive) return;
-      gameStore.setTime('10:30 PM');
-      await this.skippable(1600, 'You walk home. 10:30 PM. Nothing is due.');
+      // An hour and a half with her, from whenever you sat down (the clock only moves forward).
+      gameStore.setTime(clock(Math.max(this.minutesNow + 45, 22 * 60 + 30)));
+      await this.skippable(2200, `You walk home. ${gameStore.sim.time}. Nothing is due.`);
     } else {
-      await this.say({ speaker: 'Maya', text: 'Go sleep. Tell you tomorrow.' });
+      if (met) await this.say({ speaker: 'Maya', text: 'Go sleep. Tell you tomorrow.' });
       if (!this.alive) return;
-      await this.skippable(1300, 'You walk home. Nothing is due.');
+      await this.skippable(1800, 'You walk home. Nothing is due.');
     }
     if (!this.alive) return;
     await this.playMinigame('sleep');
     if (!this.alive) return;
-    restFor(sat ? '10:45 PM' : '9:45 PM');
+    // Bedtime from the real clock: 45 minutes after leaving early, 15 after the walk home from talking.
+    restFor(clock(this.minutesNow + (sat ? 15 : 45)));
     await this.skippable(1500, `${V3.lightsOut} · ${gameStore.run.bedtime}   →   Tuesday morning`);
     if (!this.alive) return;
     gameStore.setStep('quiz');

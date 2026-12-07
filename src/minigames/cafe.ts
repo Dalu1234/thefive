@@ -208,6 +208,8 @@ export function playFriendChat(k: Kit): void {
         if (step < CHAT.length) k.after(Math.max(1000, linger), ask);
         else {
           const rank = good >= 4 ? 3 : good >= 2 ? 2 : 1;
+          // Lunch is over: the clock stops here, not when the result card is tapped away.
+          chatOver = true;
           const sub =
             rank === 3 ? 'She leaves smiling. You almost do.' : rank === 2 ? 'Some of it landed. Some of it was a raccoon.' : 'She says "see you in class." Like a receptionist.';
           k.after(Math.max(900, linger), () => k.finish(rank, rank === 3 ? 'Quality time' : rank === 2 ? 'Lunch, mostly' : 'Awkward lunch', sub));
@@ -237,6 +239,8 @@ export function playFriendChat(k: Kit): void {
     next(ex.responses[which]);
   };
 
+  let chatOver = false;
+
   /** Too slow: she fills the silence herself. */
   const silence = () => {
     hideReplies();
@@ -247,6 +251,7 @@ export function playFriendChat(k: Kit): void {
   };
 
   k.onTick((dt) => {
+    if (chatOver) return;
     // Time runs while she talks, while you think, while you read. Tapping through is faster.
     elapsedS += dt;
     const minutes = SIT_DOWN_MIN + Math.floor(elapsedS * MIN_PER_S);
