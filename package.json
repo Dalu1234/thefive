@@ -1,0 +1,26 @@
+{
+  "name": "student-life-one-more-assignment",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jersey-15": "^5.3.1",
+    "@fontsource/jersey-20": "^5.3.1",
+    "@fontsource/jersey-25": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  }
+}

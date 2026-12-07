@@ -1,0 +1,19 @@
+{
+  "name": "Student Life: One More Assignment",
+  "short_name": "Student Life",
+  "description": "A short playable college day for The Five at the University of Maryland.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#241c17",
+  "theme_color": "#241c17",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

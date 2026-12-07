@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#241c17" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Student Life" />
+    <meta name="description" content="Student Life: One More Assignment. A short playable day for The Five at the University of Maryland." />
+    <title>Student Life: One More Assignment</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <style>
+      html,
+      body,
+      #game {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #241c17;
+        overflow: hidden;
+        touch-action: none;
+      }
+      body {
+        font-family: "Courier New", Courier, monospace;
+      }
+      canvas {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+      #rotate-hint {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: #241c17;
+        color: #f6efe2;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 32px;
+        font-size: 22px;
+      }
+      @media (orientation: portrait) and (max-width: 900px) and (max-aspect-ratio: 3/4) {
+        #rotate-hint {
+          display: flex;
+        }
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="rotate-hint">Rotate to landscape to play.</div>
+    <div id="sr-status" class="sr-only" aria-live="polite"></div>
+    <div id="game"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
