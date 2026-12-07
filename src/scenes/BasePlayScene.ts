@@ -86,7 +86,7 @@ export abstract class BasePlayScene extends Phaser.Scene {
   private nearPrompt!: Phaser.GameObjects.Text;
   protected alive = true;
   private leaving = false;
-  private goals: string[] = [];
+  protected goals: string[] = [];
   private goalWait: { ids: string[]; resolve: (id: string | null) => void } | null = null;
   private markers: Phaser.GameObjects.GameObject[] = [];
   private markerKey = '';

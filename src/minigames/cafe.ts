@@ -199,20 +199,36 @@ export function playFriendChat(k: Kit): void {
     type(ex.line, () => showReplies(ex));
   };
 
+  /** She lets her reply sit for a beat; a tap moves on once it's been read (after 400 ms). */
+  let skipLinger: (() => void) | null = null;
+  const lingerThen = (ms: number, fn: () => void) => {
+    let fired = false;
+    const go = () => {
+      if (fired) return;
+      fired = true;
+      skipLinger = null;
+      fn();
+    };
+    k.after(ms, go);
+    k.after(Math.min(400, ms), () => {
+      if (!fired) skipLinger = go;
+    });
+  };
+
   const next = (response: string) => {
     k.after(600, () => {
       mine.setVisible(false);
       type(response, () => {
         step += 1;
         const linger = response.length * 40;
-        if (step < CHAT.length) k.after(Math.max(1000, linger), ask);
+        if (step < CHAT.length) lingerThen(Math.max(1000, linger), ask);
         else {
           const rank = good >= 4 ? 3 : good >= 2 ? 2 : 1;
           // Lunch is over: the clock stops here, not when the result card is tapped away.
           chatOver = true;
           const sub =
             rank === 3 ? 'She leaves smiling. You almost do.' : rank === 2 ? 'Some of it landed. Some of it was a raccoon.' : 'She says "see you in class." Like a receptionist.';
-          k.after(Math.max(900, linger), () => k.finish(rank, rank === 3 ? 'Quality time' : rank === 2 ? 'Lunch, mostly' : 'Awkward lunch', sub));
+          lingerThen(Math.max(900, linger), () => k.finish(rank, rank === 3 ? 'Quality time' : rank === 2 ? 'Lunch, mostly' : 'Awkward lunch', sub));
         }
       });
     });
@@ -290,6 +306,7 @@ export function playFriendChat(k: Kit): void {
       finishTyping();
       return;
     }
+    if (skipLinger) return skipLinger();
     if (!choosing || y < 290) return;
     answer(x < 256 ? 0 : 1);
   });
@@ -298,6 +315,7 @@ export function playFriendChat(k: Kit): void {
       finishTyping();
       return;
     }
+    if (skipLinger && Kit.isAction(code)) return skipLinger();
     const d = Kit.digit(code);
     if (d >= 0) answer(d);
   });

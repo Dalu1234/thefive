@@ -118,8 +118,17 @@ export function drawSlip(
       parts.push(ring, stamp);
       if (row.note) parts.push(scene.add.text(x + 96, ry + 1, row.note, labelStyle(9, '#9b7b5b')).setDepth(depth + 1));
     } else {
-      parts.push(scene.add.text(x + 96, ry - 1, row.value, labelStyle(11, '#2b1b10', w - 108)).setDepth(depth + 1));
-      if (row.note) parts.push(scene.add.text(x + w - 12, ry + 1, row.note, labelStyle(9, '#9b7b5b')).setOrigin(1, 0).setDepth(depth + 1));
+      const value = scene.add.text(x + 96, ry - 1, row.value, labelStyle(11, '#2b1b10', w - 108)).setDepth(depth + 1);
+      parts.push(value);
+      if (row.note) {
+        const note = scene.add.text(x + w - 12, ry + 1, row.note, labelStyle(9, '#9b7b5b')).setOrigin(1, 0).setDepth(depth + 1);
+        parts.push(note);
+        // Narrow slips (the comparison screen): value and note can collide. Shrink, then stack.
+        const clash = () => value.x + value.width + 6 > note.x - note.width;
+        if (clash()) note.setFontSize(8);
+        if (clash()) value.setFontSize(10);
+        if (clash()) note.setPosition(x + w - 12, ry + 10);
+      }
     }
     lines.push(parts);
   });

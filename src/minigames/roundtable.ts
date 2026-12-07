@@ -37,9 +37,9 @@ const XR = 6;
 const HOLO = { x: 256, top: 82, w: 288, h: 126 };
 const CAPTION = { x: 46, y: 296, w: 420, h: 44 };
 const SLOT = { x: 256, y: 282 };
-// Skipped ideas pile up on the table rim in the gap between Dex and Tobi. (Nearer
-// the middle, they crowd the card slot; lower, the caption covers them.)
-const TRAY = { x: 131, y: 290 };
+// Skipped ideas pile up off to the left of Dex, clear of everyone's feet. (Nearer the
+// middle they crowd the card slot; lower, the caption covers them.)
+const TRAY = { x: 46, y: 262 };
 /** The vote row, in seat order with you in the gap. */
 const TILE_ORDER: Speaker[] = ['dex', 'tobi', 'you', 'maya', 'theo', 'wren'];
 const TILE_GAP = 46;
@@ -117,7 +117,8 @@ export function playRoundTable(k: Kit): void {
     for (const who of votes.values()) lead = Math.max(lead, who.length);
     for (const tile of tiles) {
       const v = byWho.get(tile.who);
-      tile.t.setText(`${nameOf(tile.who)} ${v === undefined ? '·' : fmt(v)}`);
+      // No vote yet: just the name, dimmed (a placeholder dot read like a typo).
+      tile.t.setText(v === undefined ? nameOf(tile.who) : `${nameOf(tile.who)} ${fmt(v)}`);
       const count = v === undefined ? 0 : votes.get(v)!.length;
       tile.t.setBackgroundColor(v === undefined ? '#1d4a56' : count >= 2 && count === lead ? '#ffe28a' : colorOf(tile.who));
       tile.t.setColor(v === undefined ? '#7fb8c4' : '#06222a');
@@ -295,6 +296,11 @@ export function playRoundTable(k: Kit): void {
     return t;
   };
   const landCard = (card: Card) => {
+    // A new idea on the table wipes the last failed test off the hologram (tipped scale, crack, note).
+    scale.reset();
+    holoNote.setText('');
+    crack.clear();
+    drawHolo();
     const old = chips.get(card.id);
     const seat = SEATS[card.by];
     const t = old ?? chipFor(card, seat.x, seat.y - 74);

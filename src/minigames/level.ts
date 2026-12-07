@@ -161,11 +161,20 @@ function waitTap(k: Kit, text = 'Tap to continue'): Promise<void> {
       hint.destroy();
       resolve();
     };
+    // The press that answered the last card can't skip this one unread (first 150 ms), but a
+    // press after that is never lost: it waits out the short guard and then continues.
+    let armed = false;
+    let ready = false;
+    let queued = false;
+    const press = () => (ready ? go() : armed ? (queued = true) : undefined);
+    k.after(150, () => (armed = true));
     k.after(350, () => {
-      k.onDown(go);
-      k.onKey((code) => {
-        if (Kit.isAction(code) || Kit.digit(code) >= 0) go();
-      });
+      ready = true;
+      if (queued) go();
+    });
+    k.onDown(press);
+    k.onKey((code) => {
+      if (Kit.isAction(code) || Kit.digit(code) >= 0) press();
     });
   });
 }

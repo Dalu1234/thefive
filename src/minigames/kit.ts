@@ -60,6 +60,9 @@ export class Kit {
     if (this.ended || this.finishing || this.introLock) return;
     this.upFns.forEach((fn) => fn(p.worldX, p.worldY));
   };
+  /** Intro read guard: presses after the opening one are remembered (introQueued) once armed. */
+  private introArmed = false;
+  private introQueued = false;
   private readonly onKeyDown = (e: KeyboardEvent) => {
     if (this.ended || e.repeat) return;
     if (this.resultTap && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) {
@@ -67,7 +70,11 @@ export class Kit {
       return;
     }
     if (this.introLock) {
-      if (Kit.isAction(e.code)) this.introSkip?.();
+      // A press during the short read guard isn't lost: it starts the game as soon as the guard ends.
+      if (Kit.isAction(e.code)) {
+        if (this.introSkip) this.introSkip();
+        else if (this.introArmed) this.introQueued = true;
+      }
       return;
     }
     if (this.finishing) return;
@@ -308,8 +315,12 @@ export class Kit {
       this.tween({ targets: big, scale: 1, duration: 260, ease: 'Back.Out' });
     }
     const prompt = hold ? this.txt(256, AREA.y + AREA.h - 22, 'Tap to start ▸', 10, '#ffd97d', undefined, 41).setVisible(false) : null;
+    this.introArmed = false;
+    this.introQueued = false;
     return new Promise((resolve) => {
       let done = false;
+      // The opening press (and its key repeat) lands in the first moment: only later presses queue.
+      this.after(250, () => (this.introArmed = true));
       const go = () => {
         if (done || this.ended) return;
         done = true;
@@ -328,6 +339,7 @@ export class Kit {
       this.after(hold ? 700 : 450, () => {
         prompt?.setVisible(true);
         this.introSkip = go;
+        if (this.introQueued) return go();
         this.scene.input.once('pointerdown', go);
       });
     });

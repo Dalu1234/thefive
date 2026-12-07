@@ -32,6 +32,8 @@ export class CafeScene extends BasePlayScene {
 
   /** The exit names where you're going: the lab, the dish room, wherever the shift is. */
   protected labelFor(id: string, label: string): string {
+    // The counter is only "Head to work" while the shift is ahead. Before or after it, it's a coworker.
+    if (id === 'coworker') return this.goals.includes('coworker') ? label : 'Coworker';
     if (id !== 'exit') return label;
     const where: Record<string, string> = { lab: 'Head to the lab', dish: 'Head to the dish room', desk: 'Head to the front desk', tutor: 'Head to tutoring' };
     return where[gameStore.sim.job] ?? 'Head to work';
